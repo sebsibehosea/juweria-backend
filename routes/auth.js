@@ -1,5 +1,5 @@
 import express from "express";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import db from "../db.js";
 import {
@@ -14,6 +14,38 @@ const safeError = (err) => {
     return err.message || String(err);
 };
 
+/**
+ * @swagger
+ * /api/auth/register:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Register a new user account
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [name, email, password]
+ *             properties:
+ *               name:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *                 format: email
+ *               password:
+ *                 type: string
+ *               role:
+ *                 type: string
+ *                 description: Optional user role (defaults to beneficiary)
+ *     responses:
+ *       200:
+ *         description: User registered successfully
+ *       400:
+ *         description: Missing required fields
+ *       409:
+ *         description: Email already in use
+ */
 // ✅ REGISTER
 router.post("/register", async (req, res) => {
     try {
@@ -63,6 +95,35 @@ router.post("/register", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/auth/login:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Authenticate a user and issue a JWT
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email, password]
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *               password:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Login successful
+ *       400:
+ *         description: Missing credentials
+ *       401:
+ *         description: Invalid credentials
+ *       404:
+ *         description: User not found
+ */
 // ✅ LOGIN
 router.post("/login", async (req, res) => {
     console.log("Login attempt received:", req.body);
@@ -138,6 +199,36 @@ router.post("/login", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/auth/profile:
+ *   patch:
+ *     tags: [Auth]
+ *     summary: Update the authenticated user's profile
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *                 format: email
+ *     responses:
+ *       200:
+ *         description: Profile updated successfully
+ *       400:
+ *         description: No changes submitted
+ *       401:
+ *         description: Unauthorized
+ *       409:
+ *         description: Email already in use
+ */
 // ✅ UPDATE PROFILE
 router.patch("/profile", authMiddleware, async (req, res) => {
     try {
@@ -194,6 +285,34 @@ router.patch("/profile", authMiddleware, async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/auth/password:
+ *   patch:
+ *     tags: [Auth]
+ *     summary: Change the authenticated user's password
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [currentPassword, newPassword]
+ *             properties:
+ *               currentPassword:
+ *                 type: string
+ *               newPassword:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Password updated
+ *       400:
+ *         description: Missing fields
+ *       401:
+ *         description: Current password incorrect or unauthorized
+ */
 // ✅ CHANGE PASSWORD
 router.patch("/password", authMiddleware, async (req, res) => {
     try {

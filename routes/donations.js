@@ -10,7 +10,16 @@ const router = express.Router();
 const safeError = (err) => (err && err.message ? err.message : String(err));
 
 /**
- * GET all donations
+ * @swagger
+ * /api/donations:
+ *   get:
+ *     tags: [Donations]
+ *     summary: List donations
+ *     responses:
+ *       200:
+ *         description: Array of donations
+ *       500:
+ *         description: Server error
  */
 router.get("/", async (req, res) => {
     try {
@@ -27,7 +36,36 @@ router.get("/", async (req, res) => {
 });
 
 /**
- * POST create a new donation
+ * @swagger
+ * /api/donations:
+ *   post:
+ *     tags: [Donations]
+ *     summary: Create a donation record
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [donor_name, amount, category]
+ *             properties:
+ *               donor_name:
+ *                 type: string
+ *               amount:
+ *                 type: number
+ *               category:
+ *                 type: string
+ *               note:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Donation created
+ *       400:
+ *         description: Missing required fields
+ *       401:
+ *         description: Unauthorized
  */
 router.post("/", authMiddleware, async (req, res) => {
     try {
@@ -65,7 +103,43 @@ router.post("/", authMiddleware, async (req, res) => {
 });
 
 /**
- * PATCH update a donation
+ * @swagger
+ * /api/donations/{id}:
+ *   patch:
+ *     tags: [Donations]
+ *     summary: Update a donation record
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               donor_name:
+ *                 type: string
+ *               amount:
+ *                 type: number
+ *               category:
+ *                 type: string
+ *               note:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Donation updated
+ *       400:
+ *         description: No fields to update
+ *       401:
+ *         description: Unauthorized
+ *       404:
+ *         description: Donation not found
  */
 router.patch("/:id", authMiddleware, async (req, res) => {
     try {
@@ -132,7 +206,26 @@ router.patch("/:id", authMiddleware, async (req, res) => {
 });
 
 /**
- * DELETE a donation
+ * @swagger
+ * /api/donations/{id}:
+ *   delete:
+ *     tags: [Donations]
+ *     summary: Delete a donation
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Donation deleted
+ *       401:
+ *         description: Unauthorized
+ *       404:
+ *         description: Donation not found
  */
 router.delete("/:id", authMiddleware, async (req, res) => {
     try {
@@ -162,7 +255,16 @@ router.delete("/:id", authMiddleware, async (req, res) => {
 });
 
 /**
- * GET donation summary (totals / count)
+ * @swagger
+ * /api/donations/summary:
+ *   get:
+ *     tags: [Donations]
+ *     summary: Retrieve total donation amount and count
+ *     responses:
+ *       200:
+ *         description: Donation summary
+ *       500:
+ *         description: Server error
  */
 router.get("/summary", async (_req, res) => {
     try {

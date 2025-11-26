@@ -6,6 +6,18 @@ import {
 
 const router = express.Router();
 
+/**
+ * @swagger
+ * /api/activities:
+ *   get:
+ *     tags: [Activities]
+ *     summary: List all activities
+ *     responses:
+ *       200:
+ *         description: Array of activities
+ *       500:
+ *         description: Server error
+ */
 // Get all activities (public)
 router.get("/", async (req, res) => {
     try {
@@ -29,6 +41,41 @@ router.get("/", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/activities:
+ *   post:
+ *     tags: [Activities]
+ *     summary: Create a new activity
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [title, description]
+ *             properties:
+ *               title:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *               date:
+ *                 type: string
+ *                 format: date
+ *               parentCategory:
+ *                 type: string
+ *               category:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Activity added successfully
+ *       400:
+ *         description: Missing required fields
+ *       401:
+ *         description: Unauthorized
+ */
 // Add new activity (admin/volunteer or sub-entry with parentCategory if user is authed)
 router.post("/", authMiddleware, async (req, res) => {
     const {
@@ -68,6 +115,26 @@ router.post("/", authMiddleware, async (req, res) => {
         });
     }
 });
+/**
+ * @swagger
+ * /api/activities/{id}:
+ *   delete:
+ *     tags: [Activities]
+ *     summary: Delete an activity by ID
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Activity deleted
+ *       401:
+ *         description: Unauthorized
+ */
 // Delete an activity by ID (auth required)
 router.delete("/:id", authMiddleware, async (req, res) => {
     try {

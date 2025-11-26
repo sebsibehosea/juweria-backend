@@ -19,6 +19,18 @@ async function ensureTable() {
   )`);
 }
 
+/**
+ * @swagger
+ * /api/resources:
+ *   get:
+ *     tags: [Resources]
+ *     summary: List shared resources
+ *     responses:
+ *       200:
+ *         description: Array of resources
+ *       500:
+ *         description: Server error
+ */
 router.get("/", async (_req, res) => {
     try {
         await ensureTable();
@@ -31,6 +43,36 @@ router.get("/", async (_req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/resources:
+ *   post:
+ *     tags: [Resources]
+ *     summary: Create a shared resource entry
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [title]
+ *             properties:
+ *               title:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *               url:
+ *                 type: string
+ *               category:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Resource added
+ *       401:
+ *         description: Unauthorized
+ */
 router.post("/", authMiddleware, requireRole("admin", "volunteer"), async (req, res) => {
     const {
         title,

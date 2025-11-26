@@ -9,6 +9,8 @@ import {
     fileURLToPath
 } from "url";
 import db from "./db.js";
+import swaggerJsdoc from "swagger-jsdoc";
+import swaggerUi from "swagger-ui-express";
 
 import activitiesRoutes from "./routes/activities.js";
 import donationsRoutes from "./routes/donations.js";
@@ -28,6 +30,36 @@ const app = express();
 // ✅ Middleware
 app.use(cors());
 app.use(express.json());
+
+const swaggerSpec = swaggerJsdoc({
+    definition: {
+        openapi: "3.0.1",
+        info: {
+            title: "Juweria API",
+            version: "1.0.0",
+            description: "API documentation for the Juweria platform",
+        },
+        servers: [{
+            url: process.env.API_BASE_URL || "http://localhost:5000",
+        }, ],
+        components: {
+            securitySchemes: {
+                bearerAuth: {
+                    type: "http",
+                    scheme: "bearer",
+                    bearerFormat: "JWT",
+                },
+            },
+        },
+        security: [{
+            bearerAuth: [],
+        }, ],
+    },
+    apis: [path.join(__dirname, "routes", "*.js")],
+});
+
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.get("/docs.json", (_req, res) => res.json(swaggerSpec));
 
 // ✅ API routes
 app.use("/api/auth", authRoutes);

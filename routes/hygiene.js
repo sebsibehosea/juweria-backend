@@ -20,6 +20,20 @@ async function ensureTable() {
     );
 }
 
+/**
+ * @swagger
+ * /api/hygiene:
+ *   get:
+ *     tags: [Hygiene]
+ *     summary: List hygiene distributions
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Array of hygiene distribution records
+ *       401:
+ *         description: Unauthorized
+ */
 // List hygiene distributions
 router.get("/", authMiddleware, async (req, res) => {
     try {
@@ -42,6 +56,38 @@ router.get("/", authMiddleware, async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/hygiene:
+ *   post:
+ *     tags: [Hygiene]
+ *     summary: Create a hygiene distribution record
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [location, beneficiary_count]
+ *             properties:
+ *               location:
+ *                 type: string
+ *               beneficiary_count:
+ *                 type: integer
+ *               package_type:
+ *                 type: string
+ *               notes:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Distribution recorded
+ *       400:
+ *         description: Missing required fields
+ *       401:
+ *         description: Unauthorized
+ */
 // Create hygiene package distribution record
 router.post("/", authMiddleware, requireRole("admin", "volunteer"), async (req, res) => {
     const {
