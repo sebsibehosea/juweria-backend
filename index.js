@@ -75,9 +75,8 @@ app.get("/", (req, res) => {
     });
 });
 
-// ✅ Use environment port
-// Force a stable port to avoid mismatches with the frontend/dev tooling
-const PORT = 5000;
+// ✅ Use environment port (Render and other hosts provide PORT)
+const PORT = process.env.PORT || 5000;
 
 async function ensureSchema() {
     try {
